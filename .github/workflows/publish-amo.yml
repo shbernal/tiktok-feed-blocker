@@ -73,6 +73,22 @@ jobs:
       resume_at: ${{ steps.submit.outputs.resume_at }}
 
     steps:
+      # First, so a missing credential fails in seconds rather than after the
+      # install, checks, Playwright run and packaging that precede the upload.
+      - name: Verify publish configuration
+        env:
+          MOZILLA_ADDON_JWT_ISSUER: ${{ secrets.MOZILLA_ADDON_JWT_ISSUER }}
+          MOZILLA_ADDON_JWT_SECRET: ${{ secrets.MOZILLA_ADDON_JWT_SECRET }}
+        run: |
+          for name in \
+            MOZILLA_ADDON_JWT_ISSUER \
+            MOZILLA_ADDON_JWT_SECRET; do
+            if [ -z "${!name}" ]; then
+              echo "$name is not set"
+              exit 1
+            fi
+          done
+
       - name: Checkout release tag
         uses: actions/checkout@v7
         with:
@@ -101,6 +117,15 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # The fixture suite loads the unpacked MV3 build through a persistent
+      # context, which needs a real Chromium rather than the bundled headless
+      # shell. A release must not ship past a browser-level regression.
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: pnpm e2e
 
       - name: Verify release tag matches package version
         run: |
