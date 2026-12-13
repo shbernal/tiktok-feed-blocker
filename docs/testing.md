@@ -194,7 +194,10 @@ changes, or if the suggested command key stops matching
 - `src/background/worker.test.ts` covers the keyboard command path from command
   event to active-tab message.
 - `src/popup/App.test.tsx` covers loading stored settings, toggling all pages,
-  toggling one section, and persistence.
+  toggling one section, and persistence. It also covers the popup following a
+  `storage.onChanged` update while open, ignoring other storage areas, and
+  merging a partial change onto its current settings the way the content
+  script does.
 - `src/content/main.test.ts` covers DOM hiding and restoring, managed media mute
   and restore, blocked and unblocked overlay controls, storage changes, and
   runtime messages.
