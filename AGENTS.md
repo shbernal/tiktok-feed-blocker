@@ -58,6 +58,9 @@ Use `pnpm`.
 - `pnpm test:watch` - run Vitest in watch mode.
 - `pnpm test:coverage` - run tests with V8 coverage output.
 - `pnpm format` - check formatting with oxfmt.
+- `mise run amo -- <flags>` - run `scripts/publish-amo.mjs` with the AMO key
+  pair from the global fnox store, e.g. `mise run amo -- --dry-run`. The
+  repository holds no credentials and no `.env`.
 - `pnpm dev` - start the Vite dev server for extension development.
 - `pnpm preview` - preview the Vite build.
 - `pnpm media:capture` / `pnpm media:encode` - record the extension on real
@@ -130,7 +133,7 @@ leaves the Chrome build healthy.
 - Replacing anything in `store/screenshots/` also needs `amo/previews.json`
   checked, since it captions and orders those files by path. Like the
   description, screenshots are a live AMO change: every release uploads the
-  ones whose pixels differ, and `pnpm publish:amo --assets-only` applies them
+  ones whose pixels differ, and `mise run amo -- --assets-only` applies them
   between releases. Listing images must be PNG. Chrome needs the same manual
   dashboard upload as the description.
 - Do not change `browser_specific_settings.gecko.id`. AMO binds the listing and

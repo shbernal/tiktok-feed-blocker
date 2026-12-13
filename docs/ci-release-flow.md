@@ -200,6 +200,23 @@ tag, not on `main`.
 
 AMO has no OIDC option, so there is no token to request.
 
+## Local credentials
+
+The repository holds no credentials. The AMO key pair that local commands need
+lives in the global fnox store, and `mise.toml` defines a task that hands it
+to `scripts/publish-amo.mjs` and to nothing else:
+
+```sh
+mise run amo -- --check
+```
+
+Everything after `--` goes to `pnpm publish:amo`. The pair is account-scoped,
+the same `MOZILLA_ADDON_JWT_ISSUER` and `MOZILLA_ADDON_JWT_SECRET` as the
+GitHub secrets above.
+
+The Chrome Web Store and GCP identifiers exist only as the GitHub variables
+listed above. Nothing local reads them.
+
 ## Google Cloud configuration
 
 Chrome Web Store publishing authenticates through Google Cloud Workload Identity
@@ -354,7 +371,7 @@ List the AMO environment secrets, by name only:
 gh secret list --env addons-mozilla-org --repo shbernal/tiktok-feed-blocker
 ```
 
-`pnpm publish:amo --help` lists every flag and the environment variables it
+`mise run amo -- --help` lists every flag and the environment variables it
 reads.
 
 List the AMO runs, including continuations:
@@ -367,9 +384,9 @@ Check the AMO credentials, preview what a submission would send, or list the
 writes a release would make, without writing anything:
 
 ```sh
-pnpm publish:amo --check
-pnpm publish:amo --dry-run
-pnpm publish:amo --plan
+mise run amo -- --check
+mise run amo -- --dry-run
+mise run amo -- --plan
 ```
 
 Run a candidate package through AMO's real validator before cutting a release
@@ -378,7 +395,7 @@ this submits nothing:
 
 ```sh
 pnpm package:firefox
-pnpm publish:amo --validate-only
+mise run amo -- --validate-only
 ```
 
 Check the public AMO state of the add-on:
@@ -392,7 +409,7 @@ curl -s \
 This endpoint only serves public add-ons. Once AMO approves the add-on it needs
 no authentication, but before that it returns `401`. A `401` while the first
 version is in review means "not public yet", not "credentials missing". Use
-`pnpm publish:amo --check` to test credentials.
+`mise run amo -- --check` to test credentials.
 
 ## Security notes
 
