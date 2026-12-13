@@ -12,7 +12,9 @@ export default defineManifest({
   name: 'TikTok Feed Blocker',
   version: pkg.version,
   description: pkg.description,
-  permissions: ['activeTab', 'storage'],
+  // No `activeTab`: the host permission already covers every tab the command
+  // and the popup touch, and the content script is injected declaratively.
+  permissions: ['storage'],
   host_permissions: ['*://*.tiktok.com/*'],
   // Gecko has no extension service workers, and crxjs reads the background
   // entry straight off this manifest rather than rewriting it per target.

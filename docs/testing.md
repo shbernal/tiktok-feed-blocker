@@ -216,6 +216,9 @@ changes, or if the suggested command key stops matching
 - `e2e/specs/background-worker.spec.ts` checks that the loaded build actually
   runs the background entry, by asserting that the mirrored `toggleShortcut` key
   exists.
+  It also runs the command handler's `tabs.query` and `tabs.sendMessage` from
+  the worker against a TikTok tab, which shows the host permission alone covers
+  them.
 
 ## Adding tests
 

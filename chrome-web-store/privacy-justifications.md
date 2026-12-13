@@ -21,13 +21,6 @@ locally in Chrome extension storage.
 
 ## Permission Justifications
 
-### `activeTab`
-
-activeTab is used only after a user action from the popup or keyboard command to
-identify and message the currently active TikTok tab. This lets the extension
-apply the user's chosen blocking state to the page they are viewing without
-broad tab history access or background scanning of unrelated tabs.
-
 ### `storage`
 
 storage saves the user's local extension settings, including whether blocking is

@@ -26,7 +26,7 @@ other value. It is only correct while every one of the following holds.
 
 ## Basis For The `none` Answer
 
-- The manifest requests `activeTab`, `storage`, and the host permission
+- The manifest requests `storage` and the host permission
   `*://*.tiktok.com/*`. Nothing else.
 - The entire non-test extension API surface is `storage.local` get/set plus
   `storage.onChanged`, `tabs.query` and `tabs.sendMessage`, `runtime.onMessage`
@@ -47,13 +47,6 @@ change before that ships. It is a user-facing promise, not a formality.
 ## Permission Justifications
 
 Send these as reviewer notes if AMO asks why each permission is needed.
-
-### `activeTab`
-
-Used only after a user action from the popup or the keyboard command, to
-identify and message the currently active TikTok tab. It applies the user's
-chosen blocking state to the page they are looking at, without broad tab access
-or background scanning of unrelated tabs.
 
 ### `storage`
 
