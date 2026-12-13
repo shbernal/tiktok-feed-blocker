@@ -181,6 +181,11 @@ it, and `chrome.commands.onCommand` never registered in a shipped build. The
 build, the typecheck, and every unit test stayed green the whole time, which is
 why the guard checks entry names instead of build output.
 
+`tests/manifest-targets.test.ts` fails if the Chrome and Firefox manifests
+differ anywhere but the background entry and the Gecko settings, if the Gecko id
+changes, or if the suggested command key stops matching
+`DEFAULT_TOGGLE_SHORTCUT` in `src/shared/shortcut.ts`.
+
 ## Current coverage map
 
 - `src/shared/settings.test.ts` covers settings defaults, normalization, legacy
@@ -206,6 +211,8 @@ why the guard checks entry names instead of build output.
   against the selector table.
 - `tests/manifest-entry-names.test.ts` covers the distinct-basename rule for
   manifest script entries on both targets.
+- `tests/manifest-targets.test.ts` covers the two manifest targets and the
+  shortcut default.
 - `e2e/specs/background-worker.spec.ts` checks that the loaded build actually
   runs the background entry, by asserting that the mirrored `toggleShortcut` key
   exists.
