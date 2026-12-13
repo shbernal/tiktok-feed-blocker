@@ -63,8 +63,8 @@ Rebind it at `chrome://extensions/shortcuts`, or from the gear menu in Firefox's
 ## Privacy
 
 Settings live in the browser's local extension storage and never leave it. The
-extension makes no network requests, asks only for `storage`, `activeTab`, and
-access to `tiktok.com`, and the Firefox build declares that it collects no data.
+extension makes no network requests, asks only for `storage` and access to
+`tiktok.com`, and the Firefox build declares that it collects no data.
 
 ## How it works
 
