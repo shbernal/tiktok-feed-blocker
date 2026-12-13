@@ -53,7 +53,7 @@ Field constraints to know before editing:
 - `tags` and `categories` accept fixed lists only. AMO defines 42 tags and 15
   extension categories and rejects anything else. The live lists are at
   `https://addons.mozilla.org/api/v5/addons/tags/` and
-  `.../addons/categories/`, and `pnpm publish:amo --dry-run` checks the file
+  `.../addons/categories/`, and `mise run amo -- --dry-run` checks the file
   against both. This listing uses the `social-communication` category and the
   `content blocker` and `social media` tags. `tags` is also capped at 10.
 - Don't probe a tag with `GET /api/v5/addons/search/?tag=<tag>`. The write
@@ -168,7 +168,7 @@ array index, so reordering the file reorders the listing.
 
 ### Repairing a live listing
 
-`pnpm publish:amo --assets-only` reconciles the icon and the previews on the
+`mise run amo -- --assets-only` reconciles the icon and the previews on the
 existing add-on. It uploads no package and creates no version, so it works
 between releases. AMO accepts both while a version is in review, because they
 are add-on metadata, not version metadata. Add `--plan` to list the writes
@@ -192,10 +192,10 @@ the reviewer instructions, and the reproducibility check.
    The same text is the Chrome listing copy.
 4. Rebuild from a fresh extraction of the source archive and confirm the output
    matches the submitted package.
-5. Run `pnpm publish:amo --dry-run`. It resolves the listing, prints the
+5. Run `mise run amo -- --dry-run`. It resolves the listing, prints the
    reviewer notes and previews, and checks the tags and categories against AMO.
    AMO only rejects bad metadata on the call that creates the version, which
    runs after the triggering release is already published, so the dry run is
    the last cheap place to catch it.
-6. Run `pnpm publish:amo --plan` to see which icon and screenshot writes the
+6. Run `mise run amo -- --plan` to see which icon and screenshot writes the
    release will add to its own three.

@@ -57,7 +57,7 @@ Both stores publish `store/screenshots/` as is. After copying new files there:
 
 1. Update the captions and order in `amo/previews.json`, then run `pnpm test`.
 2. AMO picks up only the changed images at the next release. To apply them
-   sooner, run `pnpm publish:amo --assets-only`, with `--plan` first to see the
+   sooner, run `mise run amo -- --assets-only`, with `--plan` first to see the
    writes; see
    [Listing images are compared by pixels](./amo-listing.md#listing-images-are-compared-by-pixels).
 3. Upload them to the Chrome Web Store in the Developer Dashboard and save the

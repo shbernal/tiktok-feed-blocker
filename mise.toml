@@ -1,0 +1,10 @@
+[tools]
+node = "24"
+
+# Credentials live in the global fnox store, never in this repository. Each
+# task passes only the secrets its command reads. Extra arguments go to the
+# command: `mise run amo -- --assets-only`.
+
+[tasks.amo]
+description = "Run scripts/publish-amo.mjs with the AMO API key pair"
+run = "fnox exec --only 'MOZILLA_ADDON_JWT_*' -- pnpm publish:amo"

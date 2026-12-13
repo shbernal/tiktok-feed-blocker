@@ -67,7 +67,7 @@ sees the disclosure. Nothing else in the manifest needs a version that high.
 drives the built package in a real Firefox against real TikTok pages. Both are
 covered in [Build targets](./build-targets.md).
 
-`pnpm publish:amo --validate-only` runs a candidate package through AMO's own
+`mise run amo -- --validate-only` runs a candidate package through AMO's own
 validator without submitting it. An upload alone creates no listing and does not
 claim the add-on id, so it is safe on a package that will never ship.
 
