@@ -64,9 +64,11 @@ The publish workflow uses the `chrome-web-store` GitHub environment.
 
 The release job:
 
-1. Checks out the release tag.
-2. Runs the same install, format, lint, typecheck, test, and build gates as CI.
-3. Checks that the required GitHub repository variables are set.
+1. Checks that the required GitHub repository variables are set, before
+   anything else, so a missing one fails in seconds.
+2. Checks out the release tag.
+3. Runs the same install, format, lint, typecheck, test, end-to-end, and build
+   gates as CI.
 4. Checks that the release tag matches `package.json`.
 5. Zips the generated `dist/` directory.
 6. Authenticates to Google Cloud through GitHub OIDC.
@@ -99,14 +101,17 @@ on a `v*` tag. It has three jobs:
    most 5h45m, because GitHub cancels a job at six hours. If `not_before` is
    still ahead after that, it hands off and `publish` is skipped.
 2. `publish` uses the `addons-mozilla-org` GitHub environment and:
-   1. Checks out the release tag.
-   2. Runs the same install, format, lint, typecheck, and test gates as CI.
-   3. Checks that the release tag matches `package.json`.
-   4. Runs `pnpm package:source`, which archives the checked-out tag.
-   5. Runs `pnpm package:firefox` and checks the result with `web-ext lint`.
-   6. Uploads both zips as GitHub Release assets. `--clobber` lets every run in
+   1. Checks that both AMO secrets are set, before anything else, so a
+      missing one fails in seconds.
+   2. Checks out the release tag.
+   3. Runs the same install, format, lint, typecheck, test, and end-to-end
+      gates as CI.
+   4. Checks that the release tag matches `package.json`.
+   5. Runs `pnpm package:source`, which archives the checked-out tag.
+   6. Runs `pnpm package:firefox` and checks the result with `web-ext lint`.
+   7. Uploads both zips as GitHub Release assets. `--clobber` lets every run in
       a chain repeat this.
-   7. Runs `scripts/publish-amo.mjs`. Exit 75 means the script deferred on a
+   8. Runs `scripts/publish-amo.mjs`. Exit 75 means the script deferred on a
       throttle (see below). The job still succeeds and passes `resume_at` on.
 3. `continue` runs after a handoff or a deferral. It starts a new run on the
    same tag with `gh workflow run publish-amo.yml --ref <tag>`, passing

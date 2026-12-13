@@ -14,6 +14,28 @@ jobs:
     environment: chrome-web-store
 
     steps:
+      # First, so a missing variable fails in seconds rather than after the
+      # install, checks, Playwright run and build that precede the upload.
+      - name: Verify publish configuration
+        env:
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+        run: |
+          for name in \
+            CWS_EXTENSION_ID \
+            CWS_PUBLISHER_ID \
+            GCP_PROJECT_ID \
+            GCP_SERVICE_ACCOUNT \
+            GCP_WORKLOAD_IDENTITY_PROVIDER; do
+            if [ -z "${!name}" ]; then
+              echo "$name is not set"
+              exit 1
+            fi
+          done
+
       - name: Checkout release tag
         uses: actions/checkout@v7
         with:
@@ -43,28 +65,17 @@ jobs:
       - name: Test
         run: pnpm test
 
+      # The fixture suite loads the unpacked MV3 build through a persistent
+      # context, which needs a real Chromium rather than the bundled headless
+      # shell. A release must not ship past a browser-level regression.
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: pnpm e2e
+
       - name: Build
         run: pnpm build
-
-      - name: Verify publish configuration
-        env:
-          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
-          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
-          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
-          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
-          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-        run: |
-          for name in \
-            CWS_EXTENSION_ID \
-            CWS_PUBLISHER_ID \
-            GCP_PROJECT_ID \
-            GCP_SERVICE_ACCOUNT \
-            GCP_WORKLOAD_IDENTITY_PROVIDER; do
-            if [ -z "${!name}" ]; then
-              echo "$name is not set"
-              exit 1
-            fi
-          done
 
       - name: Verify release tag matches package version
         run: |
@@ -123,6 +134,8 @@ jobs:
             exit 1
           fi
 
+          # The script is JavaScript; its ${...} are template literals.
+          # shellcheck disable=SC2016
           node -e '
             const s = require("./item-status.json")
             const describe = r =>
@@ -199,7 +212,7 @@ jobs:
 
           # Same reason as the upload step: a non-2xx here has to print the
           # body, not just end the loop.
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             status="$(
               curl -sS \
                 -H "Authorization: Bearer ${TOKEN}" \
