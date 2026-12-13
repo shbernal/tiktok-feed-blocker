@@ -24,10 +24,10 @@ export default defineConfig({
       // The text reporter omits fully covered files; that is `skipFull`
       // behaviour, not a gap in the report.
       thresholds: {
-        statements: 88,
-        branches: 75,
-        functions: 88,
-        lines: 88,
+        statements: 93,
+        branches: 87,
+        functions: 93,
+        lines: 93,
       },
     },
   },
