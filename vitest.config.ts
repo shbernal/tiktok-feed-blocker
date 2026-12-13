@@ -5,7 +5,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    exclude: [...configDefaults.exclude, 'e2e/**'],
+    // `e2e/**` is Playwright's; `.e2e/**` is the gitignored local area for
+    // real-site profiles and throwaway probe specs. Vitest owns neither.
+    exclude: [...configDefaults.exclude, 'e2e/**', '.e2e/**'],
     environmentOptions: {
       jsdom: {
         url: 'https://www.tiktok.com/',
