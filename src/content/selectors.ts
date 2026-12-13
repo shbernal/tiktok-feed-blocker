@@ -31,21 +31,22 @@ export const isLivePage = () => window.location.pathname.startsWith('/live')
 // feed itself.
 const isExplorePage = () => window.location.pathname.startsWith('/explore')
 
-export const hasHomeTargets = () => {
-  return (
-    document.querySelector(SELECTORS.columnListContainer) !== null ||
-    document.querySelector(SELECTORS.progressIndicator) !== null ||
-    document.querySelectorAll(SELECTORS.feedNavigationContainer).length > 0
-  )
+// Home is detected only by the container it hides and mutes. The feed
+// navigation and progress selectors are hidden too, but detecting on them
+// alone would put a "blocked" overlay over a feed that is still visible and
+// playing if TikTok renamed `#column-list-container`. A missing overlay is the
+// safer failure, and it matches how Explore and Live already fail.
+const hasHomeTargets = () => {
+  return document.querySelector(SELECTORS.columnListContainer) !== null
 }
 
-export const hasExploreTargets = () => {
+const hasExploreTargets = () => {
   return (
     isExplorePage() && document.querySelector(SELECTORS.mainContent) !== null
   )
 }
 
-export const hasLiveTargets = () => {
+const hasLiveTargets = () => {
   return (
     isLivePage() &&
     document.querySelector(SELECTORS.livePageMainContainer) !== null

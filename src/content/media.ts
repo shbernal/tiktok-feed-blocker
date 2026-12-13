@@ -19,7 +19,15 @@ const restoreManagedMedia = (media: HTMLMediaElement) => {
   }
 
   media.muted = previousMuted === 'true'
-  media.volume = Number(previousVolume)
+
+  // The attribute sits on TikTok's DOM where any page script can rewrite it,
+  // and assigning `volume` a NaN or a value outside [0, 1] throws. One bad
+  // element must not abort the whole sweep, so a bad value is skipped and the
+  // attributes are still cleared below.
+  const volume = Number(previousVolume)
+  if (Number.isFinite(volume) && volume >= 0 && volume <= 1) {
+    media.volume = volume
+  }
 
   if (previousPaused === 'false' && media.paused) {
     void media.play().catch(() => {

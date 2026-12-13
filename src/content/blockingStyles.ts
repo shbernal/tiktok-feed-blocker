@@ -107,10 +107,6 @@ export const setDocumentReady = () => {
   document.documentElement.setAttribute(READY_ATTR, '')
 }
 
-export const isDocumentReady = () => {
-  return document.documentElement.hasAttribute(READY_ATTR)
-}
-
 // `src/content/blocking.css` is this string on disk. The manifest injects it at
 // `document_start`, which is the only delivery guaranteed to be in place before
 // the document parses — crxjs wraps the content script in an async `import()`,
