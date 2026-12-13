@@ -29,6 +29,15 @@ Before a release, compare the listing copy with user-visible behavior changes.
 For controls shown inside TikTok pages, describe what the user gets, not how the
 extension does it.
 
+## Review
+
+Chrome reviews every upload, listing-only edits included. Most reviews finish
+within a day, and some take up to three. The API can only publish once the
+dashboard's Store listing and Privacy tabs are complete, so a new required field
+there fails the publish job until someone fills it in. Narrow host permissions
+keep review short, which is one more reason the extension asks for
+`*://*.tiktok.com/*` and nothing wider.
+
 ## Privacy form process
 
 Before filling in the Developer Dashboard privacy form:
