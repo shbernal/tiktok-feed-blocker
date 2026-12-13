@@ -209,6 +209,13 @@ Home has no URL gate at all. The For You feed rewrites the URL to
 `/@user/video/<id>` as it scrolls, so a Home gate would drop the overlay on the
 feed itself.
 
+Home detection requires `#column-list-container`, the one Home selector that is
+both hidden and muted. The feed navigation and progress selectors are hidden
+too, but detecting on them alone would let a renamed container produce a
+"blocked" overlay over a feed that is still visible and playing. Explore and
+Live already fail the other way, with no detection and no overlay, which is the
+safer failure.
+
 ### The ready gate and `document_start`
 
 Blocking has to be in place before TikTok paints, so the manifest declares a
@@ -263,6 +270,11 @@ selector table out of `selectors.ts`, which mixes it with DOM predicates, so
 `tests/` can import data without pulling `DOM` into a Node project. It was
 skipped as a bigger refactor than the guard needed. Do it if `tests/` ever needs
 more of `src/`.
+
+Restore skips a `data-ttfb-previous-volume` that is not a number in [0, 1]
+instead of assigning it, because that assignment throws and would abort the
+rest of the sweep. The attribute lives on TikTok's DOM, so any page script can
+rewrite it.
 
 Keep media changes idempotent. Clear and restore paths must undo every media
 change the apply paths made. Restore finds media by its

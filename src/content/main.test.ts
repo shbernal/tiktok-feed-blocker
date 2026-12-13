@@ -94,6 +94,65 @@ describe('content script', () => {
     expect(video!.volume).toBe(0.75)
   })
 
+  it('shows no overlay on a Home page whose feed container is missing', () => {
+    const chromeMock = getChromeMock()
+    chromeMock.storage.local.seed({
+      [SETTINGS_STORAGE_KEY]: {
+        active: true,
+        home: true,
+        explore: false,
+        live: false,
+        overlay: true,
+      },
+    })
+    document.body.innerHTML =
+      '<div class="DivFeedNavigationContainer-fixture"></div>'
+
+    initContentScript()
+
+    expect(document.getElementById(OVERLAY_ID)).toBeNull()
+  })
+
+  it('restores the other media when one carries a tampered volume', () => {
+    const chromeMock = getChromeMock()
+    chromeMock.storage.local.seed({
+      [SETTINGS_STORAGE_KEY]: {
+        active: true,
+        home: true,
+        explore: false,
+        live: false,
+        overlay: true,
+      },
+    })
+    document.body.innerHTML = `
+      <div id="column-list-container">
+        <video id="tampered"></video>
+        <video id="intact"></video>
+      </div>
+    `
+    const tampered = document.querySelector<HTMLVideoElement>('#tampered')!
+    const intact = document.querySelector<HTMLVideoElement>('#intact')!
+    intact.volume = 0.6
+
+    initContentScript()
+    tampered.setAttribute('data-ttfb-previous-volume', 'not-a-number')
+
+    expect(() =>
+      chromeMock.storage.local.set({
+        [SETTINGS_STORAGE_KEY]: {
+          active: false,
+          home: false,
+          explore: false,
+          live: false,
+          overlay: true,
+        },
+      }),
+    ).not.toThrow()
+
+    expect(intact.volume).toBe(0.6)
+    expect(tampered).not.toHaveAttribute('data-ttfb-previous-volume')
+  })
+
   it('hides an open home comments sidebar and restores it when disabled', () => {
     const chromeMock = getChromeMock()
     chromeMock.storage.local.seed({
